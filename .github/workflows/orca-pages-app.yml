@@ -43,6 +43,7 @@ jobs:
           cp -a app/. dist-pages/app/
           printf '<meta http-equiv="refresh" content="0; url=./app/">\n' > dist-pages/index.html
           touch dist-pages/.nojekyll
+          cp dist-pages/app/index.html dist-pages/404.html
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
