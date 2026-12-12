@@ -1,0 +1,57 @@
+# Publica a pasta app/ deste repositorio publico no GitHub Pages.
+# Instalacao (uma unica vez, pelo Antonio): colar em
+# .github/workflows/orca-pages-app.yml na branch main do
+# repositorio publico Shaksperio/OrcaMaster.
+# A interface chega em app/ vinda do repositorio privado;
+# este workflow apenas coloca essa pasta no ar em /OrcaMaster/app/.
+
+name: OrcaMaster - Pages da interface (app)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - ".github/workflows/orca-pages-app.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: orca-pages-app
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Baixar o repositorio
+        uses: actions/checkout@v6
+
+      - name: Montar artefato somente com a interface
+        run: |
+          set -euo pipefail
+          mkdir -p dist-pages/app
+          cp -a app/. dist-pages/app/
+          printf '<meta http-equiv="refresh" content="0; url=./app/">\n' > dist-pages/index.html
+          touch dist-pages/.nojekyll
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-pages/
+
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
